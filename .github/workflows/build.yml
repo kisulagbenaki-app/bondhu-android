@@ -26,11 +26,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Clean Previous Build
+        run: gradle clean
+
+      - name: Build APK with Stacktrace
+        run: gradle assembleDebug --stacktrace --info
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Bondhu-Android-APK
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
