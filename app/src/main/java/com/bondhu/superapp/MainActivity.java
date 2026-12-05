@@ -9,6 +9,9 @@ import android.content.pm.PackageManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceResponse;
 import android.graphics.Color;
 import android.view.Window;
 import android.view.WindowManager;
@@ -18,6 +21,9 @@ public class MainActivity extends Activity {
     private WebView webView;
 
     private static final int NOTIFICATION_PERMISSION_CODE = 1201;
+
+    private static final String APP_URL =
+            "https://winter-shadow-4d0e.pocketwalletapp49.workers.dev/";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -33,15 +39,91 @@ public class MainActivity extends Activity {
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
         webView.getSettings().setAllowContentAccess(true);
+        webView.getSettings().setSupportZoom(false);
 
-        webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
+
+        webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                    WebView view,
+                    WebResourceRequest request) {
+                return false;
+            }
+
+            @Override
+            public void onReceivedError(
+                    WebView view,
+                    WebResourceRequest request,
+                    WebResourceError error) {
+
+                super.onReceivedError(view, request, error);
+
+                if (request.isForMainFrame()) {
+                    showOfflinePage();
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(
+                    WebView view,
+                    WebResourceRequest request,
+                    WebResourceResponse response) {
+
+                super.onReceivedHttpError(view, request, response);
+
+                if (request.isForMainFrame()
+                        && response.getStatusCode() >= 400) {
+                    showOfflinePage();
+                }
+            }
+        });
 
         setContentView(webView);
 
-        webView.loadUrl("file:///android_asset/index.html");
+        if (savedInstanceState != null) {
+            if (!webView.restoreState(savedInstanceState)) {
+                webView.loadUrl(APP_URL);
+            }
+        } else {
+            webView.loadUrl(APP_URL);
+        }
 
         requestNotificationPermission();
+    }
+
+    private void showOfflinePage() {
+
+        String html =
+                "<!DOCTYPE html>" +
+                "<html lang='bn'>" +
+                "<head>" +
+                "<meta charset='UTF-8'>" +
+                "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
+                "<title>বন্ধু</title>" +
+                "<style>" +
+                "body{font-family:sans-serif;background:#edf3f7;" +
+                "display:flex;align-items:center;justify-content:center;" +
+                "min-height:90vh;text-align:center;margin:0;color:#17324d;}" +
+                ".box{padding:25px;}" +
+                "button{background:#03194e;color:white;border:0;" +
+                "padding:14px 28px;border-radius:10px;font-size:16px;}" +
+                "</style></head>" +
+                "<body><div class='box'>" +
+                "<h2>ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না</h2>" +
+                "<p>বন্ধু অ্যাপ ব্যবহার করতে ইন্টারনেট চালু করুন।</p>" +
+                "<button onclick=\"window.location.href='" + APP_URL + "'\">" +
+                "আবার চেষ্টা করুন</button>" +
+                "</div></body></html>";
+
+        webView.loadDataWithBaseURL(
+                APP_URL,
+                html,
+                "text/html",
+                "UTF-8",
+                null
+        );
     }
 
     private void requestNotificationPermission() {
@@ -66,25 +148,13 @@ public class MainActivity extends Activity {
             int[] grantResults) {
 
         super.onRequestPermissionsResult(
-            requestCode,
-            permissions,
-            grantResults
+                requestCode,
+                permissions,
+                grantResults
         );
 
         if (requestCode == NOTIFICATION_PERMISSION_CODE) {
-
-            if (grantResults.length > 0 &&
-                    grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-
-                // Notification permission granted.
-                // Firebase Messaging will be added later.
-
-            } else {
-
-                // User denied notification permission.
-                // App will continue working normally.
-
-            }
+            // Firebase notification integration will be added later.
         }
     }
 
@@ -95,6 +165,15 @@ public class MainActivity extends Activity {
             webView.goBack();
         } else {
             super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        if (webView != null) {
+            webView.saveState(outState);
         }
     }
 
