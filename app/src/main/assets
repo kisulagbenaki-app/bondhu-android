@@ -1,1 +1,219 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a1c">
+<title>Home Delivery Super App</title>
+<style>
+  :root{
+    --bg:#050a1c;--text:#f2f5ff;--muted:#8d98bd;
+    --blue:#2f7bff;--green:#2ee66b;--lime:#9be62e;--purple:#b455ff;--cyan:#2fb7ff;
+    --orange:#ff9a1f;--pink:#ff3d8a;--red:#ff4455;--yellow:#ffc928;--teal:#22e0b8;
+    --gap:clamp(6px,2vw,11px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg)}
+  body{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text);display:flex;justify-content:center;overflow:hidden}
+  #app{
+    width:100%;max-width:560px;height:100dvh;display:flex;flex-direction:column;position:relative;
+    background:
+      radial-gradient(ellipse at 0% 45%, rgba(60,80,255,.30), transparent 50%),
+      radial-gradient(ellipse at 100% 60%, rgba(150,60,255,.28), transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(30,90,255,.22), transparent 55%),
+      linear-gradient(180deg,#07102a,#050a1c);
+  }
+  header{padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 10px;display:flex;justify-content:space-between;align-items:flex-start}
+  header h1{font-size:clamp(21px,6.2vw,27px);font-weight:700;display:flex;align-items:center;gap:8px}
+  header h1 svg{width:.8em;height:.8em}
+  header p{color:var(--muted);font-size:clamp(12px,3.5vw,14px);margin-top:5px}
+  .bell{width:44px;height:44px;border-radius:13px;position:relative;flex:none;border:1px solid rgba(120,150,255,.35);background:rgba(255,255,255,.04);display:grid;place-items:center}
+  .bell svg{width:21px;height:21px}
+  .bell i{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 8px var(--orange)}
+
+  main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 0 130px;scrollbar-width:none;overscroll-behavior:contain}
+  main::-webkit-scrollbar,.pager::-webkit-scrollbar{display:none}
+
+  .banner{margin:0 14px 12px;border-radius:16px;padding:12px 14px;background:linear-gradient(100deg,rgba(47,123,255,.28),rgba(180,85,255,.22));border:1px solid rgba(110,150,255,.4);box-shadow:0 0 18px rgba(47,123,255,.25)}
+  .banner b{font-size:clamp(13px,3.8vw,15px);display:block}
+  .banner span{font-size:clamp(11px,3.2vw,12.5px);color:#b9c4ee;display:block;margin-top:3px}
+  .chips{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .chips em{font-style:normal;font-size:clamp(10px,2.9vw,11.5px);padding:4px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
+
+  .search{margin:0 14px 12px;display:flex;align-items:center;gap:9px;padding:0 14px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(110,150,255,.4)}
+  .search input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font-size:14.5px}
+  .search input::placeholder{color:var(--muted)}
+
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 16px 10px;color:#dfe6ff;font-size:clamp(13px,3.8vw,15px);font-weight:600}
+  .sec small{font-weight:400;color:var(--muted);font-size:11.5px}
+
+  .pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:2px 14px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+  .tile{
+    --c:var(--blue);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+    border:1px solid rgba(255,255,255,.11);border-radius:clamp(11px,3vw,15px);
+    padding:clamp(10px,3vw,15px) 3px clamp(8px,2.4vw,12px);text-align:center;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;
+    min-height:clamp(98px,27vw,122px);transition:transform .12s,box-shadow .12s,border-color .12s;
+  }
+  .tile:active{transform:scale(.95);box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent);border-color:var(--c)}
+  .tile svg{width:clamp(30px,9.5vw,44px);height:clamp(30px,9.5vw,44px);margin-bottom:clamp(5px,1.6vw,8px);stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px var(--c))}
+  .tile .e{font-size:clamp(28px,8.6vw,38px);line-height:1.1;margin-bottom:clamp(4px,1.4vw,7px);filter:drop-shadow(0 0 6px var(--c))}
+  .tile b{font-size:clamp(10.5px,3.1vw,13px);font-weight:600;line-height:1.15;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .tile small{font-size:clamp(8.5px,2.45vw,10px);color:var(--muted);line-height:1.25;margin-top:3px;padding:0 2px}
+  .tile i.u{margin-top:auto;padding-top:0;width:clamp(18px,6vw,28px);height:3px;border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+  .tile b,.tile small{margin-bottom:clamp(5px,1.6vw,8px)}
+  .tile small{margin-bottom:clamp(6px,2vw,9px)}
+
+  .dots{display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
+  .dots i{width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.25);transition:all .2s}
+  .dots i.on{width:18px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  #results{display:none;padding:2px 14px}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
+
+  .track{margin:18px 14px 0;background:linear-gradient(180deg,#0e1b40,#0a1330);border:1.5px solid rgba(80,150,255,.8);border-radius:18px;padding:12px 16px 14px;box-shadow:0 0 20px rgba(47,123,255,.4)}
+  .track .top{display:flex;align-items:center;gap:7px;font-size:clamp(12px,3.4vw,13.5px);font-weight:600}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .track svg{width:100%;height:auto;display:block;margin:4px 0}
+  .track p{text-align:center;font-size:clamp(12.5px,3.6vw,14px);font-weight:600}
+  .track p span{color:var(--green)}
+
+  nav{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:none}
+  .bar{pointer-events:auto;position:relative;background:linear-gradient(180deg,#12204a,#0a1532);border:1.5px solid rgba(80,150,255,.8);border-radius:24px;height:clamp(68px,19vw,84px);display:flex;justify-content:space-around;align-items:center;box-shadow:0 0 22px rgba(47,123,255,.5),0 -10px 30px rgba(5,10,28,.9)}
+  .bar button{background:none;border:none;color:var(--text);font:inherit;font-size:clamp(10.5px,3vw,12px);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex:1}
+  .bar button svg{width:clamp(21px,6vw,25px);height:clamp(21px,6vw,25px);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bar button.active{color:var(--cyan)}
+  .bar .gap{flex:1.3}
+  .ai{position:absolute;left:50%;top:calc(-1*clamp(24px,7vw,32px));transform:translateX(-50%);width:clamp(88px,26vw,110px);height:clamp(88px,26vw,110px);border-radius:50%;border:1.5px solid rgba(255,140,40,.55);display:grid;place-items:center;background:radial-gradient(circle,rgba(10,21,50,.9) 60%,transparent 62%);box-shadow:0 0 30px rgba(255,140,30,.4),inset 0 0 20px rgba(255,140,30,.2)}
+  .ai button{flex:none;width:72%;height:72%;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 35% 25%,#ffd36a,#ff9a1f 45%,#ee5a0c);color:#fff;font-size:clamp(26px,8vw,34px);font-weight:800;letter-spacing:-1px;box-shadow:0 5px 0 #b8400a,0 0 26px rgba(255,140,30,.9);text-shadow:0 2px 4px rgba(120,40,0,.5);animation:pulse 2.4s ease-in-out infinite}
+  .ai button:active{transform:translateY(4px)}
+  @keyframes pulse{50%{box-shadow:0 5px 0 #b8400a,0 0 40px rgba(255,160,40,1)}}
+  @media (prefers-reduced-motion:reduce){.ai button{animation:none}}
+  @media (max-width:340px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>Hello, Arjun!
+        <svg viewBox="0 0 24 24" fill="#2fb7ff"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      </h1>
+      <p>What would you like to order today?</p>
+    </div>
+    <div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="#cfd8ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i></i></div>
+  </header>
+
+  <main>
+    <div class="banner">
+      <b>Home delivery all over Bangladesh</b>
+      <span>Order products, get them at your door, pay when they arrive.</span>
+      <div class="chips"><em>Cash on Delivery</em><em>bKash</em><em>Nagad</em></div>
+    </div>
+
+    <div class="search"><span>🔍</span><input id="q" type="search" placeholder="Search: mistry, bus ticket, doctor…" autocomplete="off"></div>
+
+    <div class="sec"><span id="title">Shop by category</span><small id="pg"></small></div>
+    <div class="pager" id="pager"></div>
+    <div class="dots" id="dots"></div>
+    <div id="results"><div class="grid" id="rgrid"></div></div>
+
+    <div class="track">
+      <div class="top"><span class="dot"></span>Live Tracking</div>
+      <svg viewBox="0 0 260 70" fill="none">
+        <g stroke="rgba(120,150,220,.25)" stroke-width="1"><path d="M0 20L260 8M0 45L260 38M40 0L70 70M120 0L100 70M190 0L215 70"/></g>
+        <path d="M22 52L48 46L78 30L112 30L135 38L195 36L215 20" stroke="#ff9a1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #ff9a1f)"/>
+        <path d="M22 32a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7z" transform="translate(-7 -2)" fill="#2fb7ff"/>
+        <circle cx="15" cy="37" r="2.5" fill="#0a1330"/>
+        <g transform="translate(205 4)" fill="#ff9a1f"><circle cx="4" cy="22" r="4"/><circle cx="24" cy="22" r="4"/><path d="M6 20h10l4-8h4l2 8" stroke="#ff9a1f" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="4" r="3" fill="#ffc928"/></g>
+      </svg>
+      <p>Active Order: <span>Arriving in 5 min.</span></p>
+    </div>
+  </main>
+
+  <nav><div class="bar">
+    <button class="active"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+    <button><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Chat</button>
+    <div class="gap"></div>
+    <button><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M13 10h4M13 14h4M8 9h3M8 9c2 0 2 3 0 3H8l3 3"/></svg>Wallet</button>
+    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.5-3 9.5-3 11 0"/></svg>Profile</button>
+    <div class="ai"><button aria-label="AI assistant">Ai</button></div>
+  </div></nav>
+</div>
+
+<script>
+/* PAGE 1: original design (line icons + subtitles). */
+const P1=[
+ ["Grocery","Rice, oil, dal & more","--green","M6 18h36l-4 20a3 3 0 0 1-3 2H13a3 3 0 0 1-3-2z M16 18l6-10 M32 18l-6-10 M18 26v8 M24 26v8 M30 26v8"],
+ ["Fruits & Veg","Fresh from the farm","--lime","M24 14c-4-4-16-3-16 10 0 9 6 18 11 18 2 0 3-1 5-1s3 1 5 1c5 0 11-9 11-18 0-13-12-14-16-10z M24 14c0-4 2-7 5-8"],
+ ["Meat & Fish","Fresh every day","--red","M4 24c6-9 18-11 26-4l10-6v20l-10-6c-8 7-20 5-26-4z M12 22h.01"],
+ ["Dairy & Eggs","Milk, eggs, butter","--yellow","M24 5c8 0 14 14 14 23a14 14 0 0 1-28 0c0-9 6-23 14-23z M17 30a7 7 0 0 0 7 7"],
+ ["Bakery","Bread, biscuits & snacks","--orange","M7 20c0-6 6-10 17-10s17 4 17 10c0 3-2 4-4 4v14H11V24c-2 0-4-1-4-4z"],
+ ["Beverages","Tea, juice & drinks","--cyan","M8 12h26v14a10 10 0 0 1-10 10h-6A10 10 0 0 1 8 26z M34 16h4a4 4 0 0 1 0 10h-4 M14 5v3 M21 5v3 M28 5v3"],
+ ["Household","Cleaning & kitchen","--purple","M20 6h10v6H20z M22 12v4 M18 16h14v26H18z M24 24h2"],
+ ["Personal Care","Beauty & hygiene","--pink","M24 5C17 15 11 21 11 29a13 13 0 0 0 26 0c0-8-6-14-13-24z M18 30a6 6 0 0 0 6 6"],
+ ["Medicine","Pharmacy & health","--red","M10 28l14-14a8 8 0 0 1 12 12L22 40a8 8 0 0 1-12-12z M17 21l10 10"],
+ ["Baby Care","Diapers, milk & toys","--teal","M19 6h10v6H19z M16 12h16v6l2 4v18H14V22l2-4z M14 28h6 M14 34h6"],
+ ["Electronics","Phones & gadgets","--blue","M14 4h20a3 3 0 0 1 3 3v34a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z M21 38h6"],
+ ["Fashion","Clothes & shoes","--purple","M17 6l-12 7 5 9 5-3v21h18V19l5 3 5-9-12-7c-1 4-4 6-7 6s-6-2-7-6z"],
+ ["Books","Stationery & school","--yellow","M24 11c-4-4-12-5-18-4v30c6-1 14 0 18 4 4-4 12-5 18-4V7c-6-1-14 0-18 4z M24 11v30"],
+ ["Orders","Track & manage orders","--purple","M4 7h6l5 24h22l4-17H12 M19 36a3 3 0 1 0 .01 0 M34 36a3 3 0 1 0 .01 0"],
+ ["Offers","Deals & discounts","--pink","M6 6h17l19 19-17 17L6 23z M15 15h.01"],
+ ["Favorites","Your saved items","--yellow","M24 5l5.6 12.6 13.7 1.3-10.3 9.1 3 13.5L24 34.5 12 41.5l3-13.5L4.7 18.9l13.7-1.3z"]
+];
+/* MORE PAGES: "emoji Name|emoji Name|..." (16 per page). Add or edit freely. */
+const MORE=[
+ ["Mistry & Repair","🧱 Raj Mistry|⚡ Electric Mistry|🔥 Welding Mistry|🪚 Kat Mistry (Carpenter)|🔧 Plumber|🎨 Painter|🏗️ Tiles Mistry|🚪 Grill & Rod Mistry|❄️ AC & Fridge Technician|📶 Router & UPS|📲 Mobile Repair|💻 Computer Repair|📺 TV Repair|🧺 Washing Machine|📹 CCTV Setup|🛠️ All Mistry"],
+ ["Ride & Travel","🏍️ Honda Bike Ride|🚗 Private Car|🛺 Auto Rickshaw (Uber)|🚕 Cab & CNG|🚆 Train Ticket|✈️ Air Ticket|🚌 Bus Ticket|🚢 Launch Ticket|🌍 Bidesh Jatra|🏨 Hotel Booking|🏝️ Tour Package|🛂 Visa|🕋 Hajj & Umrah|🚙 Car Rental|🚑 Ambulance|📮 Courier"],
+ ["Food Delivery","🛵 Food Delivery|🍽️ Restaurants|🍛 Biryani|🍔 Fast Food|🍕 Pizza|🥡 Chinese|🎂 Cakes|🍬 Sweets|☕ Tea & Coffee|🌮 Street Food|🍱 Tiffin|👨‍🍳 Catering|🧃 Juice|🍦 Ice Cream|🥞 Breakfast|🍢 Kebab"],
+ ["Bazar & Dokan","🏪 Modi Dokan|🔨 Hardware Dokan|🍲 Hotel (Bhat)|🐄 Goru (Cattle)|🐓 Murgi (Chicken)|🦆 Hash (Duck)|🥩 Gosto (Meat)|🥚 Dim (Eggs)|🚬 Cigarette|🌿 Supari & Pan|🍪 Biscuits|🐟 Fish Bazar|🥬 Sabji Bazar|🍚 Rice Dokan|🛢️ Oil & Spice|💊 Pharmacy"],
+ ["Mobile & Internet","📶 Mobile Recharge|🌐 WiFi Connection|📘 Facebook Service|▶️ YouTube Service|🎬 Video Making|📦 Internet Package|📡 TV / DTH|🎮 Game Top-up|🍿 Netflix & Subs|🌐 Domain & Hosting|🎨 Graphic Design|📱 Social Media Boost|💻 App Development|💸 Send Money|🧾 Bill Pay|🏧 Cash Out"],
+ ["Islam & Dua","🕌 Mosque & Namaz Time|🤲 Dua|📖 Full Quran|🕋 Quran Shikkha|📚 Hadith|🌙 Zakat|🐑 Qurbani|🍼 Aqiqah|🧭 Qibla|📅 Ramadan Calendar|📿 Tasbih|🔔 Azan Alert|🎙️ Islamic Lecture|💝 Sadaqah|📕 Islamic Books|🕋 Hajj Guide"],
+ ["Jobs & Earn","💼 Jobs (Bangladesh)|🌏 Jobs Abroad|🖥️ Freelancing|✅ Earn by Task|🎟️ Coupon Earn|🛠️ Hand Work Earn|⏱️ Part-time Job|🤝 Referral Earn|📄 CV Maker|💡 Skill Training|📚 Tuition|🎓 Online Course|🛫 Study Abroad|🏅 Scholarship|📊 Exam Result|📝 Coaching"],
+ ["Buy & Sell","♻️ Used Goods (Puran Mal)|📱 Used Phones|🚘 Used Cars|🛵 Used Bikes|🪑 Used Furniture|🏘️ Property Sale|🔑 House Rent|🌾 Land|🏪 Shop Rent|💍 Ghotok (Marriage)|🤝 Business Deals|🐄 Livestock Market|🌽 Agro Products|📺 Electronics|🖥️ Laptops|🚜 Machinery"],
+ ["Health & Beauty","🩺 Doctor|💊 Medicine|💬 Online Consult|🧪 Diagnostic|🏥 Hospital|🩸 Blood Bank|🦷 Dentist|👁️ Eye Care|💄 Cosmetics|💇 Salon|💅 Parlour|✂️ Barber|👰 Bridal Makeup|💆 Spa|🏋️ Gym|🐶 Pet Care"],
+ ["More Services","🧹 Home Cleaning|🐜 Pest Control|🧺 Laundry|🧵 Tailor|📸 Photography|🎉 Event Planner|🏛️ Wedding Venue|🏠 Housemaid|🚗 Driver|💂 Security Guard|📦 Movers|🐾 Vet|🔍 Lost & Found|🏛️ Govt Services|⚖️ Legal Help|🚨 Emergency"]
+];
+const COL=["--green","--purple","--cyan","--orange","--pink","--yellow","--teal","--red","--lime","--blue"];
+const ALL=[], TITLES=["Shop by category"];
+
+const svgTile=([n,s,c,d])=>`<div class="tile" style="--c:var(${c})" role="button" tabindex="0"><svg viewBox="0 0 48 48"><path d="${d}"/></svg><b>${n}</b><small>${s}</small><i class="u"></i></div>`;
+const emTile=(it,i)=>`<div class="tile" style="--c:var(${COL[i%10]})" role="button" tabindex="0"><span class="e">${it.e}</span><b>${it.n}</b><i class="u"></i></div>`;
+
+const pager=document.getElementById('pager'),dots=document.getElementById('dots');
+const addPage=(html)=>{pager.insertAdjacentHTML('beforeend',`<section class="page"><div class="grid">${html}</div></section>`);dots.insertAdjacentHTML('beforeend','<i></i>')};
+
+addPage(P1.map(svgTile).join(''));
+P1.forEach(x=>ALL.push({html:svgTile(x),n:x[0]}));
+MORE.forEach(([t,data])=>{
+  TITLES.push(t);
+  const items=data.split('|').map(x=>{const i=x.indexOf(' ');return{e:x.slice(0,i),n:x.slice(i+1)}});
+  addPage(items.map(emTile).join(''));
+  items.forEach((it,i)=>ALL.push({html:emTile(it,i),n:it.n,g:t}));
+});
+
+let cur=-1;
+function setPage(p){
+  if(p===cur)return;cur=p;
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===p));
+  document.getElementById('title').textContent=TITLES[p];
+  document.getElementById('pg').textContent=(p+1)+' / '+TITLES.length+' · swipe →';
+}
+pager.addEventListener('scroll',()=>setPage(Math.round(pager.scrollLeft/pager.clientWidth)),{passive:true});
+dots.addEventListener('click',e=>{const i=[...dots.children].indexOf(e.target);if(i>-1)pager.scrollTo({left:i*pager.clientWidth,behavior:'smooth'})});
+setPage(0);
+
+const q=document.getElementById('q'),res=document.getElementById('results'),rg=document.getElementById('rgrid'),sec=document.querySelector('.sec');
+q.addEventListener('input',()=>{
+  const t=q.value.trim().toLowerCase(),on=t.length>0;
+  [pager,dots,sec].forEach(el=>el.style.display=on?'none':'');
+  res.style.display=on?'block':'none';
+  if(!on)return;
+  const hits=ALL.filter(x=>x.n.toLowerCase().includes(t)||(x.g||'').toLowerCase().includes(t));
+  rg.innerHTML=hits.length?hits.map(x=>x.html).join(''):'<div class="empty">Nothing found. Try another word.</div>';
+});
+</script>
+</body>
+</html>
