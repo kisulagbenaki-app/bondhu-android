@@ -1,4 +1,3 @@
-
 package com.bondhu.superapp;
 
 import android.app.Activity;
@@ -6,6 +5,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -82,8 +82,10 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
 
+        // Replaced !webView.restoreState(savedInstanceState) with WebBackForwardList null check
         if (savedInstanceState != null) {
-            if (!webView.restoreState(savedInstanceState)) {
+            WebBackForwardList restoredList = webView.restoreState(savedInstanceState);
+            if (restoredList == null) {
                 webView.loadUrl(APP_URL);
             }
         } else {
