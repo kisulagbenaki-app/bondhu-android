@@ -1,3 +1,4 @@
+
 package com.bondhu.superapp;
 
 import android.app.Activity;
@@ -5,6 +6,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -12,18 +14,23 @@ import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceResponse;
+import android.webkit.PermissionRequest;
 import android.graphics.Color;
-import android.view.Window;
-import android.view.WindowManager;
 
 public class MainActivity extends Activity {
 
     private WebView webView;
 
     private static final int NOTIFICATION_PERMISSION_CODE = 1201;
+    private static final int MICROPHONE_PERMISSION_CODE = 1202;
+
+    private PermissionRequest pendingPermissionRequest;
 
     private static final String APP_URL =
             "https://winter-shadow-4d0e.pocketwalletapp49.workers.dev/";
+
+    private static final String APP_HOST =
+            "winter-shadow-4d0e.pocketwalletapp49.workers.dev";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -41,7 +48,60 @@ public class MainActivity extends Activity {
         webView.getSettings().setAllowContentAccess(true);
         webView.getSettings().setSupportZoom(false);
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+
+                runOnUiThread(() -> {
+
+                    if (!isTrustedOrigin(request)) {
+                        request.deny();
+                        return;
+                    }
+
+                    boolean audioRequested = false;
+
+                    for (String resource : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
+                            audioRequested = true;
+                            break;
+                        }
+                    }
+
+                    if (!audioRequested) {
+                        request.deny();
+                        return;
+                    }
+
+                    if (Build.VERSION.SDK_INT >= 23 &&
+                            checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                                    != PackageManager.PERMISSION_GRANTED) {
+
+                        if (pendingPermissionRequest != null) {
+                            pendingPermissionRequest.deny();
+                        }
+
+                        pendingPermissionRequest = request;
+
+                        requestPermissions(
+                                new String[]{Manifest.permission.RECORD_AUDIO},
+                                MICROPHONE_PERMISSION_CODE
+                        );
+
+                    } else {
+                        grantMicrophone(request);
+                    }
+                });
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingPermissionRequest == request) {
+                    pendingPermissionRequest = null;
+                }
+            }
+        });
 
         webView.setWebViewClient(new WebViewClient() {
 
@@ -82,9 +142,10 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
 
-        // Replaced !webView.restoreState(savedInstanceState) with WebBackForwardList null check
         if (savedInstanceState != null) {
-            WebBackForwardList restoredList = webView.restoreState(savedInstanceState);
+            WebBackForwardList restoredList =
+                    webView.restoreState(savedInstanceState);
+
             if (restoredList == null) {
                 webView.loadUrl(APP_URL);
             }
@@ -93,6 +154,27 @@ public class MainActivity extends Activity {
         }
 
         requestNotificationPermission();
+    }
+
+    private boolean isTrustedOrigin(PermissionRequest request) {
+
+        Uri origin = request.getOrigin();
+
+        return origin != null
+                && "https".equalsIgnoreCase(origin.getScheme())
+                && APP_HOST.equalsIgnoreCase(origin.getHost());
+    }
+
+    private void grantMicrophone(PermissionRequest request) {
+
+        if (!isTrustedOrigin(request)) {
+            request.deny();
+            return;
+        }
+
+        request.grant(new String[]{
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE
+        });
     }
 
     private void showOfflinePage() {
@@ -136,8 +218,8 @@ public class MainActivity extends Activity {
                     != PackageManager.PERMISSION_GRANTED) {
 
                 requestPermissions(
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    NOTIFICATION_PERMISSION_CODE
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_CODE
                 );
             }
         }
@@ -154,6 +236,24 @@ public class MainActivity extends Activity {
                 permissions,
                 grantResults
         );
+
+        if (requestCode == MICROPHONE_PERMISSION_CODE) {
+
+            if (pendingPermissionRequest != null) {
+
+                PermissionRequest request = pendingPermissionRequest;
+                pendingPermissionRequest = null;
+
+                if (grantResults.length > 0
+                        && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+
+                    grantMicrophone(request);
+
+                } else {
+                    request.deny();
+                }
+            }
+        }
 
         if (requestCode == NOTIFICATION_PERMISSION_CODE) {
             // Firebase notification integration will be added later.
@@ -181,6 +281,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+
+        if (pendingPermissionRequest != null) {
+            pendingPermissionRequest.deny();
+            pendingPermissionRequest = null;
+        }
 
         if (webView != null) {
             webView.destroy();
